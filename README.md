@@ -1,6 +1,6 @@
-# CSConnect — Open-Source Branded Remote Desktop
+# CS Connect — Open-Source Remote Desktop by Codehub Software
 
-CSConnect is an open-source, self-hosted Windows remote desktop client derived from [RustDesk](https://github.com/rustdesk/rustdesk) (`1.5.4`) under the **AGPL-3.0** license.
+**CS Connect** (by [Codehub Software](https://codehubsoftware.com)) is an open-source, self-hosted Windows remote desktop client derived from [RustDesk](https://github.com/rustdesk/rustdesk) (`1.5.4`) under the **AGPL-3.0** license.
 
 ## Features
 - Remote screen sharing & mouse/keyboard control (ID & Password)

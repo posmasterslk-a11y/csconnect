@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
   <defs>
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0B1936"/>
-      <stop offset="55%" stop-color="#0F62FE"/>
-      <stop offset="100%" stop-color="#00C2FF"/>
+    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0369A1"/>
+      <stop offset="50%" stop-color="#0EA5E9"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
     </linearGradient>
     <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
-      <stop offset="100%" stop-color="#B8E7FF" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#E0F2FE" stop-opacity="0.85"/>
     </linearGradient>
   </defs>
-  <rect x="12" y="12" width="232" height="232" rx="56" fill="url(#bgGrad)"/>
+  <rect x="12" y="12" width="232" height="232" rx="56" fill="url(#skyGrad)"/>
   <circle cx="128" cy="128" r="82" fill="none" stroke="url(#ringGrad)" stroke-width="10" stroke-dasharray="180 42 180 42" stroke-linecap="round"/>
-  <circle cx="66" cy="76" r="10" fill="#00E5FF"/>
+  <circle cx="66" cy="76" r="10" fill="#E0F2FE"/>
   <circle cx="190" cy="180" r="10" fill="#FFFFFF"/>
-  <text x="128" y="148" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-size="80" letter-spacing="-3" fill="#FFFFFF">CS</text>
+  <text x="128" y="150" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-size="82" letter-spacing="-3" fill="#FFFFFF">CS</text>
 </svg>

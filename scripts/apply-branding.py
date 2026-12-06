@@ -310,6 +310,129 @@ def patch_sources(cfg: dict) -> None:
     replace_regex(portable_toml, r'^FileDescription = "[^"]*"', f'FileDescription = "{file_desc}"', "portable FileDescription")
 
 
+def hex_to_dart(hex_color: str, alpha: str = "FF") -> str:
+    return f"0x{alpha}{hex_color.lstrip('#').upper()}"
+
+
+def patch_flutter_ui(cfg: dict) -> None:
+    print("\n3) Applying Sky Blue theme & CS Connect UI branding to Flutter...")
+    display_name = cfg.get("displayName", cfg["appName"])
+    company_name = cfg["companyName"]
+    website = cfg["website"]
+    theme = cfg["theme"]
+
+    primary_dart = hex_to_dart(theme["primaryHex"])
+    primary50_dart = hex_to_dart(theme["primaryHex"], "77")
+    primary80_dart = hex_to_dart(theme["primaryHex"], "AA")
+    accent_dart = hex_to_dart(theme["accentHex"])
+    dark_dart = hex_to_dart(theme["darkBgHex"])
+    light_bg_dart = hex_to_dart(theme.get("lightBgHex", "#F0F9FF"))
+
+    # 3a. Flutter theme colors in client/flutter/lib/common.dart
+    common_dart = CLIENT_DIR / "flutter" / "lib" / "common.dart"
+    if common_dart.exists():
+        replace_regex(common_dart, r'static const Color grayBg = Color\(0x[0-9A-Fa-f]{8}\);', f'static const Color grayBg = Color({light_bg_dart});', "MyTheme.grayBg")
+        replace_regex(common_dart, r'static const Color accent = Color\(0x[0-9A-Fa-f]{8}\);', f'static const Color accent = Color({primary_dart});', "MyTheme.accent")
+        replace_regex(common_dart, r'static const Color accent50 = Color\(0x[0-9A-Fa-f]{8}\);', f'static const Color accent50 = Color({primary50_dart});', "MyTheme.accent50")
+        replace_regex(common_dart, r'static const Color accent80 = Color\(0x[0-9A-Fa-f]{8}\);', f'static const Color accent80 = Color({primary80_dart});', "MyTheme.accent80")
+        replace_regex(common_dart, r'static const Color idColor = Color\(0x[0-9A-Fa-f]{8}\);', f'static const Color idColor = Color({primary_dart});', "MyTheme.idColor")
+        replace_regex(common_dart, r'static const Color button = Color\(0x[0-9A-Fa-f]{8}\);', f'static const Color button = Color({dark_dart});', "MyTheme.button")
+
+        # 3b. Brand header widget inside _LogoState (replaces empty Offstage with CS Connect + Codehub Software banner)
+        text = common_dart.read_text(encoding="utf-8")
+        marker_start = "// CSCONNECT_BRAND_HEADER_START"
+        marker_end = "// CSCONNECT_BRAND_HEADER_END"
+        brand_header_widget = (
+            f"        {marker_start}\n"
+            f"        return Container(\n"
+            f"          margin: const EdgeInsets.fromLTRB(12, 12, 12, 4),\n"
+            f"          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),\n"
+            f"          decoration: BoxDecoration(\n"
+            f"            gradient: const LinearGradient(\n"
+            f"              colors: [Color({dark_dart}), Color({primary_dart}), Color({accent_dart})],\n"
+            f"              begin: Alignment.topLeft,\n"
+            f"              end: Alignment.bottomRight,\n"
+            f"            ),\n"
+            f"            borderRadius: BorderRadius.circular(12),\n"
+            f"          ),\n"
+            f"          child: Row(\n"
+            f"            children: [\n"
+            f"              SvgPicture.asset('assets/icon.svg', width: 34, height: 34),\n"
+            f"              const SizedBox(width: 10),\n"
+            f"              Expanded(\n"
+            f"                child: Column(\n"
+            f"                  crossAxisAlignment: CrossAxisAlignment.start,\n"
+            f"                  mainAxisSize: MainAxisSize.min,\n"
+            f"                  children: const [\n"
+            f"                    Text(\n"
+            f"                      '{display_name}',\n"
+            f"                      style: TextStyle(\n"
+            f"                        color: Colors.white,\n"
+            f"                        fontSize: 16,\n"
+            f"                        fontWeight: FontWeight.w700,\n"
+            f"                        letterSpacing: 0.2,\n"
+            f"                      ),\n"
+            f"                    ),\n"
+            f"                    Text(\n"
+            f"                      '{company_name}',\n"
+            f"                      style: TextStyle(\n"
+            f"                        color: Color(0xFFE0F2FE),\n"
+            f"                        fontSize: 11,\n"
+            f"                        fontWeight: FontWeight.w500,\n"
+            f"                      ),\n"
+            f"                    ),\n"
+            f"                  ],\n"
+            f"                ),\n"
+            f"              ),\n"
+            f"            ],\n"
+            f"          ),\n"
+            f"        );\n"
+            f"        {marker_end}"
+        )
+
+        if marker_start in text and marker_end in text:
+            new_text = re.sub(
+                rf"[ \t]*{re.escape(marker_start)}[\s\S]*?{re.escape(marker_end)}",
+                brand_header_widget,
+                text,
+            )
+            common_dart.write_text(new_text, encoding="utf-8")
+            print("  [OK]   Updated CS Connect brand header in client\\flutter\\lib\\common.dart")
+        else:
+            target_offstage = "        return const Offstage();\n      },\n    );\n  }\n}\n\n// max 300 x 60"
+            if target_offstage in text:
+                new_text = text.replace(
+                    target_offstage,
+                    brand_header_widget + "\n      },\n    );\n  }\n}\n\n// max 300 x 60",
+                    1,
+                )
+                common_dart.write_text(new_text, encoding="utf-8")
+                print("  [OK]   Injected CS Connect brand header into client\\flutter\\lib\\common.dart")
+            else:
+                print("  [WARN] Could not locate _LogoState Offstage in client\\flutter\\lib\\common.dart")
+
+    # 3c. Sky Blue TitleBar gradient
+    titlebar_dart = CLIENT_DIR / "flutter" / "lib" / "desktop" / "widgets" / "titlebar_widget.dart"
+    if titlebar_dart.exists():
+        replace_regex(titlebar_dart, r'const sidebarColor = Color\(0x[0-9A-Fa-f]{8}\);', f'const sidebarColor = Color({dark_dart});', "sidebarColor")
+        replace_regex(titlebar_dart, r'const backgroundStartColor = Color\(0x[0-9A-Fa-f]{8}\);', f'const backgroundStartColor = Color({dark_dart});', "backgroundStartColor")
+        replace_regex(titlebar_dart, r'const backgroundEndColor = Color\(0x[0-9A-Fa-f]{8}\);', f'const backgroundEndColor = Color({primary_dart});', "backgroundEndColor")
+
+    # 3d. Sky Blue Home Page borderColor
+    home_dart = CLIENT_DIR / "flutter" / "lib" / "desktop" / "pages" / "desktop_home_page.dart"
+    if home_dart.exists():
+        replace_regex(home_dart, r'const borderColor = Color\(0x[0-9A-Fa-f]{8}\);', f'const borderColor = Color({primary_dart});', "home borderColor")
+
+    # 3e. Replace rustdesk.com links with company website
+    conn_dart = CLIENT_DIR / "flutter" / "lib" / "desktop" / "pages" / "connection_page.dart"
+    if conn_dart.exists():
+        replace_regex(conn_dart, r'const url = "https://rustdesk\.com/pricing";', f'const url = "{website}";', "connection_page website url")
+
+    config_rs = CLIENT_DIR / "libs" / "hbb_common" / "src" / "config.rs"
+    if config_rs.exists():
+        replace_regex(config_rs, r'pub const LINK_DOCS_HOME: &str = "[^"]*";', f'pub const LINK_DOCS_HOME: &str = "{website}";', "LINK_DOCS_HOME")
+
+
 def main() -> None:
     if not CONFIG_FILE.exists():
         raise SystemExit(f"Missing config file: {CONFIG_FILE}")
@@ -317,13 +440,15 @@ def main() -> None:
         raise SystemExit(f"Missing client/ directory: {CLIENT_DIR}")
 
     cfg = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
-    print(f"Applying branding for: {cfg['appName']} ({cfg['binaryName']}.exe)")
+    print(f"Applying branding for: {cfg.get('displayName', cfg['appName'])} ({cfg['binaryName']}.exe)")
+    print(f"Company / Website:     {cfg['companyName']} ({cfg['website']})")
     print(f"Rendezvous Server(s):  {', '.join(cfg['server']['rendezvousServers'])}")
 
     generate_icons(cfg)
     patch_sources(cfg)
+    patch_flutter_ui(cfg)
 
-    print("\nDone! CS Connect branding applied successfully.")
+    print("\nDone! CS Connect Sky Blue branding applied successfully.")
     if "REPLACE_WITH_YOUR" in cfg["server"]["publicKey"]:
         print("NOTE: server.publicKey is still a placeholder in branding/cs-connect.json.")
         print("      Once your VPS is running, update branding/cs-connect.json and re-run this script.")

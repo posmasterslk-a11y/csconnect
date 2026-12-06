@@ -1,20 +1,22 @@
 {
   "appName": "CSConnect",
+  "displayName": "CS Connect",
   "binaryName": "csconnect",
-  "companyName": "CS Connect",
-  "fileDescription": "CSConnect Remote Desktop",
-  "copyright": "Copyright (c) 2026 CS Connect. All rights reserved.",
-  "website": "https://csconnect.quizlanka.lk",
+  "companyName": "Codehub Software",
+  "fileDescription": "CS Connect Remote Desktop by Codehub Software",
+  "copyright": "Copyright (c) 2026 Codehub Software. All rights reserved.",
+  "website": "https://codehubsoftware.com",
   "server": {
-    "_comment": "Replace host and key with your VPS IP/domain and the contents of id_ed25519.pub from your self-hosted server.",
     "rendezvousServers": [
       "csconnect.quizlanka.lk"
     ],
     "publicKey": "cicjFvnHVHn7l6eL4myxZu7LTB8kS5re80izvJHpiSQ="
   },
   "theme": {
-    "primaryHex": "#0F62FE",
-    "accentHex": "#00C2FF",
-    "darkBgHex": "#0B1220"
+    "primaryHex": "#0EA5E9",
+    "accentHex": "#38BDF8",
+    "darkBgHex": "#0284C7",
+    "lightBgHex": "#F0F9FF",
+    "borderHex": "#BAE6FD"
   }
 }
