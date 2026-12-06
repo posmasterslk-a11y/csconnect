@@ -431,6 +431,12 @@ def patch_flutter_ui(cfg: dict) -> None:
     config_rs = CLIENT_DIR / "libs" / "hbb_common" / "src" / "config.rs"
     if config_rs.exists():
         replace_regex(config_rs, r'pub const LINK_DOCS_HOME: &str = "[^"]*";', f'pub const LINK_DOCS_HOME: &str = "{website}";', "LINK_DOCS_HOME")
+        replace_regex(
+            config_rs,
+            r'keys::OPTION_VIEW_STYLE => self\.get_string\(key, "original", vec!\["adaptive"\]\),',
+            'keys::OPTION_VIEW_STYLE => self.get_string(key, "adaptive", vec!["original"]),',
+            "default view_style (adaptive/fixed screen)",
+        )
 
 
 def main() -> None:
