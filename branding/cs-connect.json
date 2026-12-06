@@ -1,0 +1,20 @@
+{
+  "appName": "CSConnect",
+  "binaryName": "csconnect",
+  "companyName": "CS Connect",
+  "fileDescription": "CSConnect Remote Desktop",
+  "copyright": "Copyright (c) 2026 CS Connect. All rights reserved.",
+  "website": "https://csconnect.quizlanka.lk",
+  "server": {
+    "_comment": "Replace host and key with your VPS IP/domain and the contents of id_ed25519.pub from your self-hosted server.",
+    "rendezvousServers": [
+      "csconnect.quizlanka.lk"
+    ],
+    "publicKey": "cicjFvnHVHn7l6eL4myxZu7LTB8kS5re80izvJHpiSQ="
+  },
+  "theme": {
+    "primaryHex": "#0F62FE",
+    "accentHex": "#00C2FF",
+    "darkBgHex": "#0B1220"
+  }
+}

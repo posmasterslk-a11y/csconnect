@@ -1,0 +1,13 @@
+# Upstream RustDesk checkout & build outputs (fetched automatically in CI or locally)
+client/
+dist/
+
+# Server secrets & runtime data (NEVER commit private keys)
+server/.env
+server/data/
+
+# Python / OS artifacts
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

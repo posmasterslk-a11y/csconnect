@@ -1,0 +1,20 @@
+services:
+  hbbs:
+    container_name: csconnect-hbbs
+    image: rustdesk/rustdesk-server:latest
+    command: hbbs -r ${RELAY_HOST:?Set RELAY_HOST in .env}:21117 -k _
+    volumes:
+      - ./data:/root
+    network_mode: "host"
+    depends_on:
+      - hbbr
+    restart: unless-stopped
+
+  hbbr:
+    container_name: csconnect-hbbr
+    image: rustdesk/rustdesk-server:latest
+    command: hbbr -k _
+    volumes:
+      - ./data:/root
+    network_mode: "host"
+    restart: unless-stopped
